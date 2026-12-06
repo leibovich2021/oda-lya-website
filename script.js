@@ -123,6 +123,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // סל קניות
     initCart();
     initSaleBar();
+    applySalePrices();
     initCollectionSplash();
  });
 
@@ -135,29 +136,51 @@ const CART_CURRENCY = 'ILS';
 const BIT_PHONE = '0533397827';
 const ORDER_CONTACT_WA = '972533397827';
 const ORDER_FORM_STORAGE_KEY = 'oda_order_form_v1';
-const SALE_PERCENT = 10;
-const SALE_STARTS_AT = Date.parse('2026-10-01T00:00:00+03:00');
-const SALE_ENDS_AT = Date.parse('2026-11-01T00:00:00+03:00');
-const SALE_NAME = 'אוקטובר ורוד';
-const SPLASH_STORAGE_KEY = 'oda_pink_october_splash_2026';
+const SALE_PERCENT = 18;
+const SALE_START_DATE = '2026-12-01';
+const SALE_END_DATE = '2026-12-12';
+const SALE_NAME = 'חנוכה של אור';
+const SALE_UNTIL_LABEL = '12.12.26';
+const SPLASH_STORAGE_KEY = 'oda_hanukkah_splash_2026';
+const NAME_DECODE_WA_PRICE = 100;
 let cartPageBound = false;
 
-function isSaleActive() {
-    const now = Date.now();
-    return Number.isFinite(SALE_STARTS_AT) && Number.isFinite(SALE_ENDS_AT)
-        && now >= SALE_STARTS_AT && now < SALE_ENDS_AT;
+function isSaleActive(date) {
+    const key = jerusalemDateKey(date || new Date());
+    return key >= SALE_START_DATE && key <= SALE_END_DATE;
+}
+
+function isSaleSku(sku) {
+    const s = String(sku || '');
+    return s.startsWith('JEWEL-') || s.startsWith('KIT-') || s.startsWith('FRAME-DECODE-');
+}
+
+function saleDiscountAmount(price) {
+    return Math.round((Number(price) || 0) * SALE_PERCENT / 100);
+}
+
+function salePriceOf(price) {
+    const p = Number(price) || 0;
+    return Math.max(0, p - saleDiscountAmount(p));
 }
 
 function saleBarHtml() {
-    return `${SALE_NAME} — <strong>${SALE_PERCENT}% הנחה</strong> על כל הזמנה בחודש אוקטובר`;
+    return `${SALE_NAME} — <strong>${SALE_PERCENT}% הנחה</strong> על תכשיטי קריסטלים, ערכות קריסטלים ופענוחי שמות · עד ${SALE_UNTIL_LABEL}`;
 }
 
 function saleNoteText() {
-    return `${SALE_NAME} — ${SALE_PERCENT}% הנחה על כל הזמנה בחודש אוקטובר.`;
+    return `${SALE_NAME} — ${SALE_PERCENT}% הנחה על תכשיטי קריסטלים, ערכות קריסטלים ופענוחי שמות, עד ${SALE_UNTIL_LABEL} כולל.`;
 }
 
 function saleDiscountLabel() {
     return `הנחת מבצע ${SALE_PERCENT}%`;
+}
+
+function nameDecodeWhatsAppMessage(name) {
+    if (isSaleActive()) {
+        return `שלום, אשמח לקבל פענוח שם בתשלום של ${salePriceOf(NAME_DECODE_WA_PRICE)} שקלים (${SALE_PERCENT}% הנחת חנוכה, במקום ${NAME_DECODE_WA_PRICE}), לשם: ${name}`;
+    }
+    return `שלום, אשמח לקבל פענוח שם בתשלום של ${NAME_DECODE_WA_PRICE} שקלים, לשם: ${name}`;
 }
 
 function jerusalemDateKey(date) {
@@ -173,14 +196,18 @@ function calcCartSubtotal(items) {
     return items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0);
 }
 
-function calcCartDiscount(subtotal) {
+function calcCartDiscount(items) {
     if (!isSaleActive()) return 0;
-    return Math.round((Number(subtotal) || 0) * SALE_PERCENT / 100);
+    return items.reduce((sum, it) => {
+        if (!isSaleSku(it.sku)) return sum;
+        const qty = Number(it.qty) || 0;
+        return sum + saleDiscountAmount(it.price) * qty;
+    }, 0);
 }
 
 function calcCartTotals(items) {
     const subtotal = calcCartSubtotal(items);
-    const discount = calcCartDiscount(subtotal);
+    const discount = calcCartDiscount(items);
     return { subtotal, discount, total: Math.max(0, subtotal - discount) };
 }
 
@@ -418,6 +445,50 @@ function initSaleBar() {
         header.insertAdjacentElement('beforebegin', bar);
     } else {
         document.body.prepend(bar);
+    }
+    const cartLead = document.getElementById('cart-lead');
+    if (cartLead) {
+        cartLead.textContent = `כאן רואים את מה שבחרת. ${saleNoteText()} התשלום הוא במזומן או בביט בלבד.`;
+    }
+}
+
+function applySalePrices() {
+    if (!isSaleActive()) return;
+
+    document.querySelectorAll('.jewelry-store__item').forEach((item) => {
+        const sku = item.getAttribute('data-sku') || '';
+        const isNameWa = item.classList.contains('jewelry-store__item--name-wa');
+        if (!isNameWa && !isSaleSku(sku)) return;
+
+        const media = item.querySelector('.jewelry-store__media, .name-wa__visual');
+        if (media && !isNameWa && !media.querySelector('.jewelry-store__sale-flag')) {
+            const flag = document.createElement('span');
+            flag.className = 'jewelry-store__sale-flag';
+            flag.textContent = `${SALE_PERCENT}%`;
+            media.appendChild(flag);
+        }
+
+        const priceEl = item.querySelector('.jewelry-store__price');
+        if (!priceEl) return;
+
+        const listed = isNameWa
+            ? NAME_DECODE_WA_PRICE
+            : Number(item.getAttribute('data-price') || 0);
+        if (listed > 0) {
+            priceEl.classList.add('jewelry-store__price--sale');
+            priceEl.innerHTML = `<span class="jewelry-store__price-was">${escapeHtml(formatILS(listed))}</span><span class="jewelry-store__price-now">${escapeHtml(formatILS(salePriceOf(listed)))}</span>`;
+            return;
+        }
+
+        priceEl.classList.add('jewelry-store__price--sale-note');
+        const note = item.getAttribute('data-price-note') || priceEl.textContent.trim() || 'מחיר בהתאמה אישית';
+        priceEl.innerHTML = `<span class="jewelry-store__price-badge">${SALE_PERCENT}% הנחה</span><span class="jewelry-store__price-now">${escapeHtml(note)}</span>`;
+    });
+
+    const invitePrice = document.querySelector('.names-invite__price');
+    if (invitePrice) {
+        invitePrice.classList.add('names-invite__price--sale');
+        invitePrice.innerHTML = `<span class="jewelry-store__price-was">${escapeHtml(formatILS(NAME_DECODE_WA_PRICE))}</span><span class="jewelry-store__price-now">${escapeHtml(formatILS(salePriceOf(NAME_DECODE_WA_PRICE)))}</span>`;
     }
 }
 
@@ -883,9 +954,9 @@ function initGallery() {
     checkImagesAndInit();
 }
 
-function wasSplashDismissedToday() {
+function wasSplashDismissed() {
     try {
-        return localStorage.getItem(SPLASH_STORAGE_KEY) === jerusalemDateKey();
+        return Boolean(localStorage.getItem(SPLASH_STORAGE_KEY));
     } catch {
         return false;
     }
@@ -893,7 +964,7 @@ function wasSplashDismissedToday() {
 
 function markSplashDismissed() {
     try {
-        localStorage.setItem(SPLASH_STORAGE_KEY, jerusalemDateKey());
+        localStorage.setItem(SPLASH_STORAGE_KEY, '1');
     } catch {
         /* ignore quota / private-mode failures */
     }
@@ -904,39 +975,55 @@ function initCollectionSplash() {
     if (!splash) return;
 
     const removeSplash = function () {
+        document.body.classList.remove('is-splash-open');
         if (splash.parentNode) splash.parentNode.removeChild(splash);
     };
 
-    if (!isSaleActive() || wasSplashDismissedToday()) {
+    if (!isSaleActive() || wasSplashDismissed()) {
         removeSplash();
         return;
     }
 
-    const hideSplash = function () {
+    const hideSplash = function (scrollToShop) {
         markSplashDismissed();
         splash.classList.remove('is-visible');
         splash.classList.add('is-gone');
-        window.setTimeout(removeSplash, 450);
+        document.body.classList.remove('is-splash-open');
+        window.setTimeout(function () {
+            removeSplash();
+            if (scrollToShop) {
+                const shop = document.getElementById('shop') || document.querySelector('.jewelry-store');
+                if (shop) {
+                    const top = shop.getBoundingClientRect().top + window.scrollY - 70;
+                    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                }
+            }
+        }, 280);
     };
 
+    document.body.classList.add('is-splash-open');
     requestAnimationFrame(function () {
         splash.classList.add('is-visible');
     });
 
-    const timer = window.setTimeout(hideSplash, 6000);
     const closeBtn = splash.querySelector('.collection-splash__close');
-    const closeNow = function (event) {
+    const enterBtn = splash.querySelector('[data-splash-enter]');
+    const closeNow = function (event, scrollToShop) {
         if (event) event.stopPropagation();
-        window.clearTimeout(timer);
-        hideSplash();
+        hideSplash(Boolean(scrollToShop));
     };
-    if (closeBtn) closeBtn.addEventListener('click', closeNow);
+    if (closeBtn) closeBtn.addEventListener('click', function (event) {
+        closeNow(event, false);
+    });
+    if (enterBtn) enterBtn.addEventListener('click', function (event) {
+        closeNow(event, true);
+    });
     splash.addEventListener('click', function (event) {
-        if (event.target === splash) closeNow(event);
+        if (event.target === splash) closeNow(event, false);
     });
     document.addEventListener('keydown', function onKey(event) {
         if (event.key === 'Escape') {
-            closeNow(event);
+            closeNow(event, false);
             document.removeEventListener('keydown', onKey);
         }
     });
@@ -1054,19 +1141,22 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 document.addEventListener('DOMContentLoaded', function () {
-    const analyzeBtn = document.getElementById('orders-analyze-name-btn');
-    const nameInput = document.getElementById('orders-name-input');
-    if (!analyzeBtn || !nameInput) return;
-
-    analyzeBtn.addEventListener('click', function () {
-        const name = nameInput.value.trim();
-        if (!name) {
-            nameInput.focus();
-            return;
-        }
-        const message = `שלום, אשמח לקבל פענוח שם בתשלום של 100 שקלים, לשם: ${name}`;
-        window.open(`https://wa.me/972533397827?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-    });
+    const bindNameDecode = function (btnId, inputId, emptyAlert) {
+        const analyzeBtn = document.getElementById(btnId);
+        const nameInput = document.getElementById(inputId);
+        if (!analyzeBtn || !nameInput) return;
+        analyzeBtn.addEventListener('click', function () {
+            const name = nameInput.value.trim();
+            if (!name) {
+                if (emptyAlert) alert(emptyAlert);
+                nameInput.focus();
+                return;
+            }
+            window.open(`https://wa.me/${ORDER_CONTACT_WA}?text=${encodeURIComponent(nameDecodeWhatsAppMessage(name))}`, '_blank', 'noopener,noreferrer');
+        });
+    };
+    bindNameDecode('orders-analyze-name-btn', 'orders-name-input');
+    bindNameDecode('analyze-name-btn', 'name', 'אנא הזן שם לפענוח');
 });
 
 // פונקציות להודעה קופצת
