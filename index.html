@@ -6,7 +6,7 @@
     <meta name="format-detection" content="telephone=no">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>לבנה אודהליה</title>
-    <link rel="stylesheet" href="styles.css?v=sale49">
+    <link rel="stylesheet" href="styles.css?v=hanukkah1">
     <link rel="icon" href="favicon.ico?v=2" sizes="any">
     <link rel="icon" type="image/png" href="favicon-32.png?v=2" sizes="32x32">
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -14,10 +14,32 @@
 
 </head>
 <body>
-    <div class="collection-splash" id="collection-splash" role="dialog" aria-modal="true" aria-label="אוקטובר ורוד">
+    <div class="collection-splash" id="collection-splash" role="dialog" aria-modal="true" aria-labelledby="hanukkah-splash-title">
         <div class="collection-splash__panel">
             <button class="collection-splash__close" type="button" aria-label="סגירת ההודעה">×</button>
-            <img class="collection-splash__img" src="image/pink-october.jpg" alt="אוקטובר ורוד — לכבוד חודש המודעות לסרטן השד, 10% הנחה בחודש אוקטובר.">
+            <div class="hanukkah-splash">
+                <div class="hanukkah-splash__menorah" aria-hidden="true">
+                    <div class="hanukkah-splash__candles">
+                        <span class="hanukkah-splash__candle"></span>
+                        <span class="hanukkah-splash__candle"></span>
+                        <span class="hanukkah-splash__candle"></span>
+                        <span class="hanukkah-splash__candle"></span>
+                        <span class="hanukkah-splash__candle hanukkah-splash__candle--shamash"></span>
+                        <span class="hanukkah-splash__candle"></span>
+                        <span class="hanukkah-splash__candle"></span>
+                        <span class="hanukkah-splash__candle"></span>
+                        <span class="hanukkah-splash__candle"></span>
+                    </div>
+                    <div class="hanukkah-splash__base"></div>
+                </div>
+                <h2 id="hanukkah-splash-title">חנוכה של אור | 18% הנחה בגימטרייה ח״י</h2>
+                <p>בכל ערב בחנוכה אנחנו מוסיפות עוד נר, עוד אור, עוד קצת תקווה.</p>
+                <p>והחג הזה אני מזמינה אותך להוסיף קצת אור גם לעצמך.</p>
+                <p class="hanukkah-splash__offer">18% הנחה על כל תכשיטי הקריסטלים, ערכות הקריסטלים ופענוחי השמות באתר.</p>
+                <p class="hanukkah-splash__until">בתוקף עד 12.12.26 כולל.</p>
+                <button type="button" class="hanukkah-splash__enter" data-splash-enter>לכניסה לאתר ולבחירת המתנה שלך</button>
+                <p class="hanukkah-splash__sign">לבנה אודהליה | להאיר את החושך</p>
+            </div>
         </div>
     </div>
     <!-- וידאו רקע לעמוד הראשי -->
@@ -74,7 +96,7 @@
                     <a class="hero-paths__link" href="names.html">פענוח שם</a>
                     <a class="hero-paths__link" href="crystals.html">אבני קריסטל</a>
                 </nav>
-                <section class="jewelry-store" aria-label="חנות">
+                <section class="jewelry-store" id="shop" aria-label="חנות">
                     <h3 class="jewelry-store__section-title"><a href="orders.html#cat-necklaces">שרשראות קריסטלים</a></h3>
                     <div class="jewelry-store__carousel">
                         <button class="jewelry-store__nav jewelry-store__nav--prev" type="button" aria-label="הקודם">‹</button>
@@ -1153,6 +1175,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=sale35"></script>
+    <script src="script.js?v=hanukkah1"></script>
 </body>
 </html>

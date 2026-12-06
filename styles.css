@@ -248,8 +248,8 @@ body:has(.page-bg-video) {
 }
 
 .sale-bar {
-    background: #8c3d4f;
-    color: #fff6f8;
+    background: linear-gradient(90deg, #5c3d1e 0%, #8b6914 52%, #5c3d1e 100%);
+    color: #fff8e4;
     text-align: center;
     padding: 0.52rem 0.9rem;
     font-size: 0.92rem;
@@ -265,7 +265,7 @@ body:has(.page-bg-video) {
 }
 
 .sale-bar strong {
-    color: #ffd6de;
+    color: #ffe9a8;
 }
 
 /* תפריט ניווט */
@@ -1139,6 +1139,71 @@ nav .header-cart {
     letter-spacing: 0;
     text-align: center;
     white-space: nowrap;
+}
+
+.jewelry-store__price--sale {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.08rem;
+    padding: 0.28rem 0.5rem;
+    background: rgba(70, 46, 18, 0.86);
+}
+
+.jewelry-store__price-was {
+    text-decoration: line-through;
+    font-size: 0.68rem;
+    font-weight: 650;
+    opacity: 0.78;
+    line-height: 1;
+}
+
+.jewelry-store__price-now {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #ffe9a8;
+    line-height: 1.1;
+}
+
+.jewelry-store__price--sale-note {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.12rem;
+    max-width: calc(100% - 1.2rem);
+    padding: 0.32rem 0.58rem;
+    background: rgba(70, 46, 18, 0.86);
+    white-space: normal;
+}
+
+.jewelry-store__price-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #ffe9a8;
+    line-height: 1;
+}
+
+.jewelry-store__sale-flag {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.15rem;
+    padding: 0.22rem 0.42rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e8c56b 0%, #b8941f 100%);
+    color: #3d2a10;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 12px rgba(42, 28, 20, 0.28);
+    pointer-events: none;
+}
+
+.jewelry-store__media:has(.jewelry-store__sale-flag) .jewelry-store__price,
+.name-wa__visual:has(.jewelry-store__sale-flag) .jewelry-store__price {
+    max-width: calc(100% - 3.6rem);
 }
 
 .jewelry-store__actions {
@@ -2636,6 +2701,10 @@ nav .header-cart {
     transform: none;
     font-size: 0.72rem;
     padding: 0.3rem 0.65rem;
+}
+
+.page-orders .jewelry-store__item--name-wa .jewelry-store__price--sale {
+    max-width: calc(100% - 7.5rem);
 }
 
 .page-orders .jewelry-store__item--name-wa .name-wa__field {
@@ -4875,6 +4944,10 @@ footer {
     font-style: italic;
 }
 
+body.is-splash-open {
+    overflow: hidden;
+}
+
 .collection-splash {
     position: fixed;
     inset: 0;
@@ -4882,12 +4955,12 @@ footer {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.75rem;
-    background: rgba(42, 28, 20, 0.62);
-    backdrop-filter: blur(6px);
+    padding: 0.7rem;
+    background: rgba(36, 22, 12, 0.66);
+    backdrop-filter: blur(7px);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.45s ease;
+    transition: opacity 0.35s ease;
 }
 
 .collection-splash.is-visible {
@@ -4903,36 +4976,36 @@ footer {
 .collection-splash__panel {
     position: relative;
     display: flex;
-    width: max-content;
-    max-width: min(26rem, calc(100vw - 1.5rem));
-    max-height: min(88dvh, calc(100dvh - 1.5rem));
+    width: min(22.5rem, calc(100vw - 1.4rem));
+    max-height: min(92dvh, calc(100dvh - 1.4rem));
     margin: 0;
     padding: 0;
-    line-height: 0;
-    border: 0;
-    border-radius: 18px;
-    background: #f3c9d2;
-    box-shadow: 0 28px 80px rgba(42, 28, 20, 0.35);
-    overflow: hidden;
-    transform: scale(0.96);
-    transition: transform 0.45s ease;
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(255, 232, 170, 0.42) 0%, transparent 42%),
+        linear-gradient(180deg, #fffaf0 0%, #f4e6c8 100%);
+    box-shadow: 0 22px 56px rgba(42, 28, 20, 0.38);
+    overflow: auto;
+    transform: scale(0.97);
+    transition: transform 0.35s ease;
 }
 
 .collection-splash__close {
     position: absolute;
-    top: 0.55rem;
-    left: 0.55rem;
+    top: 0.45rem;
+    left: 0.45rem;
     z-index: 2;
-    width: 2.15rem;
-    height: 2.15rem;
+    width: 1.9rem;
+    height: 1.9rem;
     border: 0;
     border-radius: 50%;
-    background: rgba(247, 238, 221, 0.94);
+    background: rgba(255, 252, 244, 0.94);
     color: #442219;
-    font-size: 1.45rem;
+    font-size: 1.3rem;
     line-height: 1;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(42, 28, 20, 0.18);
+    box-shadow: 0 4px 12px rgba(42, 28, 20, 0.16);
 }
 
 .collection-splash__close:hover {
@@ -4943,26 +5016,152 @@ footer {
     transform: scale(1);
 }
 
-.collection-splash__img {
-    display: block;
-    width: auto;
-    height: auto;
-    max-width: min(26rem, calc(100vw - 1.5rem));
-    max-height: min(88dvh, calc(100dvh - 1.5rem));
-    object-fit: contain;
-    object-position: center top;
-    vertical-align: top;
+.hanukkah-splash {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 1.15rem 1.15rem 1rem;
+    text-align: center;
+    color: #442219;
+}
+
+.hanukkah-splash__menorah {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.12rem;
+    margin: 0 0 0.55rem;
+}
+
+.hanukkah-splash__candles {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.28rem;
+    height: 1.55rem;
+}
+
+.hanukkah-splash__candle {
+    width: 0.42rem;
+    height: 0.85rem;
+    border-radius: 1px 1px 0 0;
+    background: linear-gradient(180deg, #fff3c4 0%, #e0b13a 55%, #b8891c 100%);
+    box-shadow: 0 -6px 8px rgba(255, 196, 80, 0.55);
+    position: relative;
+}
+
+.hanukkah-splash__candle::before {
+    content: "";
+    position: absolute;
+    top: -0.42rem;
+    left: 50%;
+    width: 0.34rem;
+    height: 0.5rem;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 40% 30%, #fff8d6 0%, #ffb347 45%, #e07a1a 70%, transparent 78%);
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px rgba(255, 186, 70, 0.85);
+}
+
+.hanukkah-splash__candle--shamash {
+    height: 1.2rem;
+    width: 0.48rem;
+    margin: 0 0.12rem;
+}
+
+.hanukkah-splash__base {
+    width: 7.4rem;
+    height: 0.28rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #c4a574 0%, #e8c56b 50%, #c4a574 100%);
+}
+
+.hanukkah-splash h2 {
+    margin: 0 0 0.55rem;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #6b4a16;
+}
+
+.hanukkah-splash p {
+    margin: 0 0 0.42rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: rgba(68, 34, 25, 0.92);
+}
+
+.hanukkah-splash__offer {
+    margin: 0.12rem 0 0.35rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 10px;
+    background: rgba(184, 137, 28, 0.12);
+    color: #5c3d1e;
+    font-weight: 800;
+}
+
+.hanukkah-splash__until {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #8b6914;
+}
+
+.hanukkah-splash__enter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0.28rem 0 0.55rem;
+    min-height: 2.55rem;
+    padding: 0.55rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #d4af37 0%, #b08d5c 100%);
+    color: #fffaf0;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(92, 61, 30, 0.22);
+}
+
+.hanukkah-splash__enter:hover,
+.hanukkah-splash__enter:focus-visible {
+    background: linear-gradient(180deg, #e0bc4a 0%, #a07c4c 100%);
+}
+
+.hanukkah-splash__sign {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #8b6914;
 }
 
 @media (max-width: 768px) {
     .collection-splash {
-        padding: 0.55rem;
+        padding: 0.45rem;
+        align-items: flex-end;
     }
 
-    .collection-splash__panel,
-    .collection-splash__img {
-        max-width: calc(100vw - 1.1rem);
-        max-height: min(90dvh, calc(100dvh - 1.1rem));
+    .collection-splash__panel {
+        width: calc(100vw - 0.9rem);
+        max-height: min(94dvh, calc(100dvh - 0.9rem));
+        border-radius: 14px 14px 10px 10px;
+    }
+
+    .hanukkah-splash {
+        padding: 1.05rem 0.95rem 0.9rem;
+    }
+
+    .hanukkah-splash h2 {
+        font-size: 1.12rem;
+    }
+
+    .hanukkah-splash p {
+        font-size: 0.88rem;
     }
 }
 
@@ -6487,6 +6686,23 @@ body.page-contact .oda-contact-wa__btn:hover {
     font-size: 2rem;
     font-weight: 800;
     line-height: 1;
+}
+
+.names-invite__price--sale {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.18rem;
+}
+
+.names-invite__price--sale .jewelry-store__price-was {
+    font-size: 1.05rem;
+    color: rgba(110, 71, 54, 0.7);
+}
+
+.names-invite__price--sale .jewelry-store__price-now {
+    font-size: 2rem;
+    color: #8b6914;
 }
 
 .names-invite h2 {
